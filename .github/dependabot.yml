@@ -4,10 +4,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Cooldowns apply to routine version updates, not security fixes.
+    cooldown:
+      default-days: 14
+      semver-major-days: 30
     groups:
       dependencies:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 30
