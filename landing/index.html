@@ -100,7 +100,6 @@ a { color: inherit; }
 .hero-copy .label { color: rgba(233, 228, 216, .65); }
 h1 { margin: 16px 0 0; font: 500 clamp(34px, 4.2vw, 60px)/1.02 var(--sans); letter-spacing: -0.045em; text-wrap: balance; }
 h1 span { color: var(--mute); }
-h1 .swap { display: inline-block; font-style: normal; }
 .hero-lede { margin: 20px 0 0; max-width: 30em; font-size: clamp(15.5px, 1.1vw, 17px); line-height: 1.55; color: rgba(233, 228, 216, .85); }
 @media (max-width: 760px) { .hero-copy { padding-top: calc(env(safe-area-inset-top, 0px) + 150px); } .topbar .wrap { height: 72px; } }
 .hud { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 128px); left: 0; right: 0; pointer-events: none; visibility: hidden; opacity: 0; }
@@ -370,7 +369,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* Hero finishing */
 .shade { background: linear-gradient(90deg, rgba(22, 23, 26, .78) 0%, rgba(22, 23, 26, .42) 42%, transparent 68%); }
 h1 > span { display: block; }
-h1 .swap { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--edge); text-decoration-thickness: 2px; text-underline-offset: .14em; vertical-align: bottom; }
+h1 .swap { display: inline-grid; font-style: normal; white-space: nowrap; vertical-align: bottom; }
+h1 .swap > span { grid-area: 1 / 1; color: inherit; }
+h1 .swap > span:not(:first-child) { visibility: hidden; }
+h1 .swap b { font-weight: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-decoration-thickness: 2px; text-underline-offset: .14em; }
 .hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 30px; }
 .hero-acts .btn-outline { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 18px 0 0; font: 500 12px/1.5 var(--mono); color: var(--mute); }
@@ -601,7 +603,7 @@ h1 .swap { white-space: nowrap; text-decoration: underline; text-decoration-colo
     </div></header>
 
     <div class="hero-copy" id="heroCopy"><div class="wrap"><div class="inner">
-      <h1>“Allow your agent to use your <em class="swap" id="heroApp">GitHub</em>?” <span>Yes shouldn’t mean yes to everything.</span></h1>
+      <h1>“Allow your agent to use your <em class="swap" id="heroApp"><span><b>GitHub</b>?”</span><span><b>Gmail</b>?”</span><span><b>Slack</b>?”</span><span><b>Photos</b>?”</span><span><b>Calendar</b>?”</span></em> <span>Yes shouldn’t mean yes to everything.</span></h1>
       <p class="hero-lede">Warden checks every call your agents make. Routine work goes through. Risky calls wait for your tap.</p>
       <div class="hero-acts"><a class="btn btn-accent notch" href="https://github.com/Delwalt/warden">View on GitHub</a></div>
     </div></div></div>
@@ -675,7 +677,7 @@ h1 .swap { white-space: nowrap; text-decoration: underline; text-decoration-colo
 
       <section class="region" id="rules" style="border-top:1px solid var(--line)">
         <div class="rule"><span class="diamond"></span><b>Rules</b><span class="fill dotted"></span><small>One document per agent</small></div>
-        <div class="head grain"><h2>Decide once. Warden remembers.</h2><p>Choose Allow, Ask, Limit or Deny for each tool. Try it here: the JSON on the right is what Warden enforces.</p></div>
+        <div class="head grain"><h2>Decide once. Warden remembers.</h2><p>Choose Allow, Ask, Limit or Deny for each tool. Try changing a rule to see the JSON Warden enforces.</p></div>
         <div class="rules">
           <div class="rules-list" id="ruleRows"></div>
           <div class="json">
@@ -1487,22 +1489,16 @@ h1 .swap { white-space: nowrap; text-decoration: underline; text-decoration-colo
 })();
 
 (() => {
-  const el = document.getElementById("heroApp");
-  const apps = ["GitHub", "Gmail", "Slack", "Photos", "Calendar"];
-  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const apps = document.querySelectorAll("#heroApp > span");
+  if (apps.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let i = 0;
-  const measure = (t) => { const s = el.cloneNode(); s.textContent = t; s.style.cssText = "position:absolute;visibility:hidden;width:auto"; el.parentNode.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
-  addEventListener("resize", () => { el.style.width = ""; });
   setInterval(() => {
     if (document.hidden) return;
+    const previous = apps[i];
     i = (i + 1) % apps.length;
-    el.style.width = `${el.getBoundingClientRect().width}px`;
-    const w = measure(apps[i]);
     gsap.timeline()
-      .to(el, { yPercent: -40, autoAlpha: 0, duration: 0.18, ease: "power2.in" })
-      .add(() => { el.textContent = apps[i]; })
-      .to(el, { width: w, duration: 0.28, ease: "power3.inOut" }, "<")
-      .fromTo(el, { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.22, ease: "power3.out" });
+      .to(previous, { yPercent: -40, autoAlpha: 0, duration: 0.18, ease: "power2.in" })
+      .fromTo(apps[i], { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.22, ease: "power3.out" });
   }, 2600);
 })();
 
