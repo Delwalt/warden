@@ -1,4 +1,9 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHmac,
+  randomBytes,
+} from "node:crypto";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_BYTES = 12;
@@ -20,6 +25,16 @@ function encryptionKey(): Buffer {
   }
 
   return key;
+}
+
+/**
+ * A purpose-separated key for signing short tokens, derived from
+ * WARDEN_ENCRYPTION_KEY. Keep `context` distinct per use so one token's key
+ * cannot verify another's. The secret never touches the database, so values
+ * signed with it cannot be forged from a database leak alone.
+ */
+export function signingKey(context: string): Buffer {
+  return createHmac("sha256", encryptionKey()).update(context).digest();
 }
 
 export function encrypt(plaintext: string): string {

@@ -87,7 +87,10 @@ function validateParameters(
   )
     return { ok: false };
   const value = parameters as Record<string, unknown>;
-  if (Object.keys(value).some((name) => !(name in tool.parameters)))
+  // Object.hasOwn, not `in`: `in` walks the prototype chain, so inherited
+  // names (constructor, toString, __proto__) would pass the allowlist and reach
+  // a proxied MCP server as undeclared arguments.
+  if (Object.keys(value).some((name) => !Object.hasOwn(tool.parameters, name)))
     return { ok: false };
   // Copied, not mutated: the caller's object is the approval record the human
   // read, and encoding in place would rewrite what they consented to.
