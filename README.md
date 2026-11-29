@@ -33,12 +33,7 @@ end up in config files across your machines, each one a full key to the account.
 
 ## How Warden solves it
 
-Warden sits between your agents and your accounts.
-
-```
- Claude, ChatGPT, Cursor, scripts  ──►  Warden  ──►  Gmail, GitHub, Slack, any MCP server
-        (one key each)               (your rules)       (your real credentials)
-```
+![AI agents send requests to Warden with individual keys. Warden applies your policy to allow, deny, rate-limit, or hold each request for approval. Allowed and approved requests reach connected apps using credentials stored in Warden.](docs/warden-flow.svg)
 
 - **Agents never hold your credentials.** Each gets its own Warden key. Your
   real tokens stay encrypted on your machine, and revoking an agent is one click.
