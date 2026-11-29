@@ -1,0 +1,284 @@
+{
+  "id": "google-calendar",
+  "metadata": {
+    "name": "Google Calendar",
+    "description": "Read and manage events in Google Calendar.",
+    "icon": "calendar",
+    "version": "1.0.0",
+    "homepage": "https://calendar.google.com/"
+  },
+  "toolPrefix": "google_calendar_",
+  "authentication": {
+    "type": "oauth2",
+    "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "scopes": ["https://www.googleapis.com/auth/calendar"],
+    "authorizationParams": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "revocationUrl": "https://oauth2.googleapis.com/revoke",
+    "accountChooser": { "param": "prompt", "value": "select_account" }
+  },
+  "identity": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/calendar/v3/calendars/primary",
+    "headers": { "Authorization": "Bearer {{auth}}" },
+    "show": "id",
+    "key": "id"
+  },
+  "tools": [
+    {
+      "name": "google_calendar_list_calendars",
+      "description": "List calendars available to the connected Google account.",
+      "parameters": {
+        "max_results": {
+          "type": "integer",
+          "description": "Maximum number of calendars to return.",
+          "required": false
+        },
+        "page_token": {
+          "type": "string",
+          "description": "Page token returned by a prior list request.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/users/me/calendarList",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "maxResults": "{{parameters.max_results}}",
+          "pageToken": "{{parameters.page_token}}"
+        }
+      }
+    },
+    {
+      "name": "google_calendar_list_events",
+      "description": "List events from a Google Calendar.",
+      "parameters": {
+        "calendar_id": {
+          "type": "string",
+          "description": "Calendar identifier, such as primary.",
+          "required": true
+        },
+        "time_min": {
+          "type": "string",
+          "description": "Lower bound for event start time in RFC 3339 format.",
+          "required": false
+        },
+        "time_max": {
+          "type": "string",
+          "description": "Upper bound for event start time in RFC 3339 format.",
+          "required": false
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "Maximum number of events to return.",
+          "required": false
+        },
+        "page_token": {
+          "type": "string",
+          "description": "Page token returned by a prior list request.",
+          "required": false
+        },
+        "q": {
+          "type": "string",
+          "description": "Free-text search terms for matching events.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/{{parameters.calendar_id}}/events",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "timeMin": "{{parameters.time_min}}",
+          "timeMax": "{{parameters.time_max}}",
+          "maxResults": "{{parameters.max_results}}",
+          "pageToken": "{{parameters.page_token}}",
+          "q": "{{parameters.q}}",
+          "singleEvents": "true",
+          "orderBy": "startTime"
+        }
+      }
+    },
+    {
+      "name": "google_calendar_get_event",
+      "description": "Get one event from a Google Calendar.",
+      "parameters": {
+        "calendar_id": {
+          "type": "string",
+          "description": "Calendar identifier containing the event.",
+          "required": true
+        },
+        "event_id": {
+          "type": "string",
+          "description": "Identifier of the event to retrieve.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/{{parameters.calendar_id}}/events/{{parameters.event_id}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        }
+      }
+    },
+    {
+      "name": "google_calendar_create_event",
+      "description": "Create an event in a Google Calendar.",
+      "parameters": {
+        "calendar_id": {
+          "type": "string",
+          "description": "Calendar identifier in which to create the event.",
+          "required": true
+        },
+        "summary": {
+          "type": "string",
+          "description": "Title of the event.",
+          "required": true
+        },
+        "start_date_time": {
+          "type": "string",
+          "description": "Event start time in RFC 3339 format.",
+          "required": true
+        },
+        "end_date_time": {
+          "type": "string",
+          "description": "Event end time in RFC 3339 format.",
+          "required": true
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional event description.",
+          "required": false
+        },
+        "location": {
+          "type": "string",
+          "description": "Optional event location.",
+          "required": false
+        },
+        "time_zone": {
+          "type": "string",
+          "description": "IANA time zone for the event times.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/{{parameters.calendar_id}}/events",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "body": {
+          "summary": "{{parameters.summary}}",
+          "description": "{{parameters.description}}",
+          "location": "{{parameters.location}}",
+          "start": {
+            "dateTime": "{{parameters.start_date_time}}",
+            "timeZone": "{{parameters.time_zone}}"
+          },
+          "end": {
+            "dateTime": "{{parameters.end_date_time}}",
+            "timeZone": "{{parameters.time_zone}}"
+          }
+        }
+      }
+    },
+    {
+      "name": "google_calendar_update_event",
+      "description": "Update an existing Google Calendar event.",
+      "parameters": {
+        "calendar_id": {
+          "type": "string",
+          "description": "Calendar identifier containing the event.",
+          "required": true
+        },
+        "event_id": {
+          "type": "string",
+          "description": "Identifier of the event to update.",
+          "required": true
+        },
+        "summary": {
+          "type": "string",
+          "description": "Replacement event title.",
+          "required": false
+        },
+        "start_date_time": {
+          "type": "string",
+          "description": "Replacement event start time in RFC 3339 format.",
+          "required": false
+        },
+        "end_date_time": {
+          "type": "string",
+          "description": "Replacement event end time in RFC 3339 format.",
+          "required": false
+        },
+        "description": {
+          "type": "string",
+          "description": "Replacement event description.",
+          "required": false
+        },
+        "location": {
+          "type": "string",
+          "description": "Replacement event location.",
+          "required": false
+        },
+        "time_zone": {
+          "type": "string",
+          "description": "IANA time zone for replacement event times.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "PATCH",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/{{parameters.calendar_id}}/events/{{parameters.event_id}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "body": {
+          "summary": "{{parameters.summary}}",
+          "description": "{{parameters.description}}",
+          "location": "{{parameters.location}}",
+          "start": {
+            "dateTime": "{{parameters.start_date_time}}",
+            "timeZone": "{{parameters.time_zone}}"
+          },
+          "end": {
+            "dateTime": "{{parameters.end_date_time}}",
+            "timeZone": "{{parameters.time_zone}}"
+          }
+        }
+      }
+    },
+    {
+      "name": "google_calendar_delete_event",
+      "description": "Delete an event from a Google Calendar.",
+      "parameters": {
+        "calendar_id": {
+          "type": "string",
+          "description": "Calendar identifier containing the event.",
+          "required": true
+        },
+        "event_id": {
+          "type": "string",
+          "description": "Identifier of the event to delete.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "DELETE",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/{{parameters.calendar_id}}/events/{{parameters.event_id}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        }
+      }
+    }
+  ]
+}

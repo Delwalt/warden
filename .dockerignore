@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+.next
+.e2e
+data
+custom-apps
+tests
+landing
+docs
+playwright-report
+test-results
+*.db
+.env
+.env.*

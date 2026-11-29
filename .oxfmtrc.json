@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "ignorePatterns": [
+    "package-lock.json",
+    ".e2e/**",
+    "landing/**",
+    "drizzle/meta/**"
+  ]
+}

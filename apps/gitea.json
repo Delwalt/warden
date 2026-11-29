@@ -1,0 +1,676 @@
+{
+  "id": "gitea",
+  "metadata": {
+    "name": "Gitea",
+    "description": "Read repositories on a Gitea server (or Forgejo, Codeberg), and do ordinary development work on them: branches, files, pull requests and issues.",
+    "icon": "git-branch",
+    "version": "1.4.0",
+    "homepage": "https://about.gitea.com/"
+  },
+  "toolPrefix": "gitea_",
+  "authentication": {
+    "type": "bearer"
+  },
+  "connection": {
+    "fields": {
+      "baseUrl": {
+        "type": "baseUrl",
+        "label": "Gitea address",
+        "help": "Where your Gitea server answers, such as https://git.example.com or http://gitea:3000 on the same Docker network.",
+        "default": "https://gitea.com"
+      }
+    }
+  },
+  "identity": {
+    "method": "GET",
+    "url": "https://gitea.com/api/v1/user",
+    "headers": { "Authorization": "token {{auth}}" },
+    "show": "login",
+    "key": "id"
+  },
+  "tools": [
+    {
+      "name": "gitea_list_repos",
+      "description": "List the repositories Warden's Gitea account can see.",
+      "parameters": {
+        "limit": {
+          "type": "integer",
+          "description": "Maximum repositories to return.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/user/repos",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "query": {
+          "limit": "{{parameters.limit}}"
+        },
+        "select": {
+          "fields": [
+            "full_name",
+            "name",
+            "owner.login",
+            "description",
+            "language",
+            "private",
+            "default_branch",
+            "open_issues_count",
+            "size",
+            "updated_at",
+            "html_url"
+          ]
+        }
+      }
+    },
+    {
+      "name": "gitea_list_files",
+      "description": "List every file in a repository at one ref, as a flat path list. Read this before reading files: gitea_read_file needs an exact path, and guessing one costs a round trip and answers the same way a missing file does. `truncated: true` in the reply means the tree was larger than one page and the listing is partial.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "ref": {
+          "type": "string",
+          "description": "Branch, tag, or commit to list, for example main or agent/fix-token-refresh. Required: there is no default.",
+          "required": true,
+          "segment": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/git/trees/{{parameters.ref}}",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "query": {
+          "recursive": "true",
+          "per_page": "1000"
+        },
+        "select": {
+          "items": "tree",
+          "fields": ["path", "type", "size"]
+        }
+      }
+    },
+    {
+      "name": "gitea_read_file",
+      "description": "Read one file from a repository. Returns its content and identity at the requested ref. Needs an exact path: use gitea_list_files to find one rather than guessing, because a path that does not exist answers the same way a refusal does.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner, for example acme.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "path": {
+          "type": "string",
+          "description": "File path within the repository, for example docs/README.md.",
+          "required": true
+        },
+        "ref": {
+          "type": "string",
+          "description": "Branch, tag, or commit to read from. Defaults to the repository's default branch.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/contents/{{parameters.path}}",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "query": {
+          "ref": "{{parameters.ref}}"
+        },
+        "select": {
+          "fields": ["name", "path", "sha", "size", "encoding", "content"]
+        }
+      }
+    },
+    {
+      "name": "gitea_get_issue",
+      "description": "Read one issue, including its body.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "description": "Issue number, as shown in the repository.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/issues/{{parameters.index}}",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "select": {
+          "fields": [
+            "number",
+            "title",
+            "state",
+            "body",
+            "user.login",
+            "labels",
+            "comments",
+            "pull_request",
+            "html_url",
+            "created_at",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    {
+      "name": "gitea_list_issues",
+      "description": "List issues in a repository.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "state": {
+          "type": "string",
+          "description": "Which issues to return.",
+          "required": false,
+          "enum": ["open", "closed", "all"]
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/issues",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "query": {
+          "state": "{{parameters.state}}"
+        },
+        "select": {
+          "fields": [
+            "number",
+            "title",
+            "state",
+            "user.login",
+            "labels",
+            "comments",
+            "html_url",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    {
+      "name": "gitea_list_commits",
+      "description": "List recent commits on a branch.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "sha": {
+          "type": "string",
+          "description": "Branch or commit to list from. Defaults to the default branch.",
+          "required": false
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum commits to return.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/commits",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "query": {
+          "sha": "{{parameters.sha}}",
+          "limit": "{{parameters.limit}}"
+        },
+        "select": {
+          "fields": [
+            "sha",
+            "commit.message",
+            "commit.author.name",
+            "commit.author.date",
+            "html_url"
+          ]
+        }
+      }
+    },
+    {
+      "name": "gitea_create_issue",
+      "description": "Open a new issue in a repository.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "title": {
+          "type": "string",
+          "description": "Issue title.",
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "description": "Issue body in Markdown.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/issues",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "body": {
+          "title": "{{parameters.title}}",
+          "body": "{{parameters.body}}"
+        },
+        "select": {
+          "fields": ["number", "title", "state", "html_url"]
+        }
+      }
+    },
+    {
+      "name": "gitea_comment_issue",
+      "description": "Add a comment to an existing issue or pull request.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "description": "Issue or pull request number.",
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "description": "Comment body in Markdown.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/issues/{{parameters.index}}/comments",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "body": {
+          "body": "{{parameters.body}}"
+        }
+      }
+    },
+    {
+      "name": "gitea_list_branches",
+      "description": "List the branches in a repository, with the commit each one points at.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/branches",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "select": {
+          "fields": ["name", "commit.id", "protected"]
+        }
+      }
+    },
+    {
+      "name": "gitea_list_pulls",
+      "description": "List pull requests in a repository.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "state": {
+          "type": "string",
+          "description": "Which pull requests to return.",
+          "required": false,
+          "enum": ["open", "closed", "all"]
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/pulls",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "query": {
+          "state": "{{parameters.state}}"
+        },
+        "select": {
+          "fields": [
+            "number",
+            "title",
+            "state",
+            "user.login",
+            "head.ref",
+            "base.ref",
+            "draft",
+            "mergeable",
+            "html_url",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    {
+      "name": "gitea_get_pull",
+      "description": "Read one pull request, including whether it can be merged and which branches it joins.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "description": "Pull request number, as shown in the repository.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/pulls/{{parameters.index}}",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "select": {
+          "fields": [
+            "number",
+            "title",
+            "state",
+            "body",
+            "user.login",
+            "head.ref",
+            "base.ref",
+            "draft",
+            "mergeable",
+            "merged",
+            "html_url",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    {
+      "name": "gitea_delete_branch",
+      "description": "Delete a branch, for tidying up after a pull request is merged. A protected branch cannot be deleted, so the default branch is refused.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "branch": {
+          "type": "string",
+          "description": "Branch to delete, for example agent/fix-token-refresh.",
+          "required": true,
+          "segment": true
+        }
+      },
+      "execution": {
+        "method": "DELETE",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/branches/{{parameters.branch}}",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        }
+      }
+    },
+    {
+      "name": "gitea_create_pull",
+      "description": "Open a pull request from one branch into another. This is how a change reaches a protected branch: propose it here, and a human merges it.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "head": {
+          "type": "string",
+          "description": "Branch holding the change, for example agent/fix-token-refresh.",
+          "required": true
+        },
+        "base": {
+          "type": "string",
+          "description": "Branch to merge into. Defaults to the repository's default branch.",
+          "required": false
+        },
+        "title": {
+          "type": "string",
+          "description": "Pull request title.",
+          "required": true
+        },
+        "body": {
+          "type": "string",
+          "description": "Description in Markdown: what changed and why.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/pulls",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "body": {
+          "head": "{{parameters.head}}",
+          "base": "{{parameters.base}}",
+          "title": "{{parameters.title}}",
+          "body": "{{parameters.body}}"
+        },
+        "select": {
+          "fields": [
+            "number",
+            "title",
+            "state",
+            "head.ref",
+            "base.ref",
+            "html_url"
+          ]
+        }
+      }
+    },
+    {
+      "name": "gitea_close_issue",
+      "description": "Close an issue. Leave a comment first if the reason is not obvious from the issue itself.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "description": "Issue number, as shown in the repository.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "PATCH",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/issues/{{parameters.index}}",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "body": {
+          "state": "closed"
+        }
+      }
+    },
+    {
+      "name": "gitea_update_pull_branch",
+      "description": "Bring the base branch's newer commits into the pull request's own branch, so a stale branch can be brought up to date. This writes to the pull request's head branch, not to the base, so it works where merging into the base would not.",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "description": "Pull request number, as shown in the repository.",
+          "required": true
+        },
+        "style": {
+          "type": "string",
+          "description": "How to bring the commits over.",
+          "required": false,
+          "enum": ["merge", "rebase"]
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/pulls/{{parameters.index}}/update",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "query": {
+          "style": "{{parameters.style}}"
+        }
+      }
+    },
+    {
+      "name": "gitea_merge_pull",
+      "description": "Merge a pull request after a human approves this exact call. Warden always holds this tool for approval even when the agent has a broader allow rule; Gitea branch protection remains the final enforcement boundary.",
+      "approval": "required",
+      "parameters": {
+        "owner": {
+          "type": "string",
+          "description": "Repository owner.",
+          "required": true
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository name.",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "description": "Pull request number, as shown in the repository.",
+          "required": true
+        },
+        "method": {
+          "type": "string",
+          "description": "How to merge. Required: Gitea rejects the request without it.",
+          "required": true,
+          "enum": ["merge", "rebase", "squash"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Merge commit title. Defaults to Gitea's.",
+          "required": false
+        },
+        "message": {
+          "type": "string",
+          "description": "Merge commit message body.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://gitea.com/api/v1/repos/{{parameters.owner}}/{{parameters.repo}}/pulls/{{parameters.index}}/merge",
+        "headers": {
+          "Authorization": "token {{auth}}"
+        },
+        "body": {
+          "Do": "{{parameters.method}}",
+          "MergeTitleField": "{{parameters.title}}",
+          "MergeMessageField": "{{parameters.message}}"
+        }
+      }
+    }
+  ]
+}

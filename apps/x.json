@@ -1,0 +1,337 @@
+{
+  "id": "x",
+  "metadata": {
+    "name": "X",
+    "description": "Read and search posts on X, and publish, reply and delete as your account. Every post is held for your approval.",
+    "icon": "at-sign",
+    "version": "1.0.0",
+    "homepage": "https://x.com/",
+    "cost": "X bills the developer account for every call: about $0.005 per post read, $0.015 per post published, and much more for a post with a link."
+  },
+  "toolPrefix": "x_",
+  "authentication": {
+    "type": "oauth2",
+    "authorizationUrl": "https://x.com/i/oauth2/authorize",
+    "tokenUrl": "https://api.x.com/2/oauth2/token",
+    "revocationUrl": "https://api.x.com/2/oauth2/revoke",
+    "scopes": ["tweet.read", "users.read", "tweet.write", "offline.access"],
+    "pkce": true,
+    "tokenEndpointAuth": "client_secret_basic"
+  },
+  "identity": {
+    "method": "GET",
+    "url": "https://api.x.com/2/users/me",
+    "headers": {
+      "Authorization": "Bearer {{auth}}"
+    },
+    "show": "data.username",
+    "key": "data.id"
+  },
+  "tools": [
+    {
+      "name": "x_me",
+      "description": "Read the profile of the X account this connection signs in as, including its numeric id.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "https://api.x.com/2/users/me",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "user.fields": "description,public_metrics,created_at,verified"
+        },
+        "select": {
+          "fields": [
+            "data.id",
+            "data.username",
+            "data.name",
+            "data.description",
+            "data.verified",
+            "data.public_metrics",
+            "data.created_at"
+          ]
+        }
+      }
+    },
+    {
+      "name": "x_get_user",
+      "description": "Look up an X account by username, to get its numeric id and profile.",
+      "parameters": {
+        "username": {
+          "type": "string",
+          "description": "Username without the @.",
+          "required": true,
+          "segment": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://api.x.com/2/users/by/username/{{parameters.username}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "user.fields": "description,public_metrics,created_at,verified"
+        },
+        "select": {
+          "fields": [
+            "data.id",
+            "data.username",
+            "data.name",
+            "data.description",
+            "data.verified",
+            "data.public_metrics",
+            "data.created_at"
+          ]
+        }
+      }
+    },
+    {
+      "name": "x_search_recent",
+      "description": "Search posts from the last seven days. Paid per post returned.",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "description": "X search query, for example \"from:nasa -is:retweet\" or \"warden lang:en\".",
+          "required": true
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "How many posts to return, 10 to 100. Defaults to 10. X bills every post returned, so ask for no more than needed.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://api.x.com/2/tweets/search/recent",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "query": "{{parameters.query}}",
+          "max_results": "{{parameters.max_results}}",
+          "tweet.fields": "created_at,author_id,conversation_id,in_reply_to_user_id,public_metrics",
+          "expansions": "author_id",
+          "user.fields": "username,name"
+        },
+        "select": {
+          "items": "data",
+          "fields": [
+            "id",
+            "text",
+            "author_id",
+            "created_at",
+            "conversation_id",
+            "in_reply_to_user_id",
+            "public_metrics"
+          ]
+        }
+      }
+    },
+    {
+      "name": "x_get_post",
+      "description": "Read one post by id. Paid per post.",
+      "parameters": {
+        "id": {
+          "type": "string",
+          "description": "Post id: the number at the end of its URL.",
+          "required": true,
+          "segment": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://api.x.com/2/tweets/{{parameters.id}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "tweet.fields": "created_at,author_id,conversation_id,in_reply_to_user_id,public_metrics",
+          "expansions": "author_id",
+          "user.fields": "username,name"
+        },
+        "select": {
+          "fields": [
+            "data.id",
+            "data.text",
+            "data.author_id",
+            "data.created_at",
+            "data.conversation_id",
+            "data.in_reply_to_user_id",
+            "data.public_metrics",
+            "includes.users"
+          ]
+        }
+      }
+    },
+    {
+      "name": "x_user_posts",
+      "description": "List an account's recent posts, newest first. Paid per post returned.",
+      "parameters": {
+        "user_id": {
+          "type": "string",
+          "description": "Numeric X user id. x_me returns your own; x_get_user turns a username into one.",
+          "required": true
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "How many posts to return, 5 to 100. Defaults to 10. X bills every post returned, so ask for no more than needed.",
+          "required": false
+        },
+        "exclude": {
+          "type": "string",
+          "description": "Leave out replies or reposts.",
+          "required": false,
+          "enum": ["replies", "retweets", "replies,retweets"]
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://api.x.com/2/users/{{parameters.user_id}}/tweets",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "max_results": "{{parameters.max_results}}",
+          "exclude": "{{parameters.exclude}}",
+          "tweet.fields": "created_at,author_id,conversation_id,in_reply_to_user_id,public_metrics"
+        },
+        "select": {
+          "items": "data",
+          "fields": [
+            "id",
+            "text",
+            "author_id",
+            "created_at",
+            "conversation_id",
+            "in_reply_to_user_id",
+            "public_metrics"
+          ]
+        }
+      }
+    },
+    {
+      "name": "x_mentions",
+      "description": "List recent posts that mention an account, newest first. Paid per post returned.",
+      "parameters": {
+        "user_id": {
+          "type": "string",
+          "description": "Numeric id of the account mentioned, usually your own from x_me.",
+          "required": true
+        },
+        "max_results": {
+          "type": "integer",
+          "description": "How many posts to return, 5 to 100. Defaults to 10. X bills every post returned, so ask for no more than needed.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://api.x.com/2/users/{{parameters.user_id}}/mentions",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "max_results": "{{parameters.max_results}}",
+          "tweet.fields": "created_at,author_id,conversation_id,in_reply_to_user_id,public_metrics",
+          "expansions": "author_id",
+          "user.fields": "username,name"
+        },
+        "select": {
+          "items": "data",
+          "fields": [
+            "id",
+            "text",
+            "author_id",
+            "created_at",
+            "conversation_id",
+            "in_reply_to_user_id",
+            "public_metrics"
+          ]
+        }
+      }
+    },
+    {
+      "name": "x_create_post",
+      "description": "Publish a post as this account, after a human approves it. A post containing a link costs far more than one without.",
+      "approval": "required",
+      "parameters": {
+        "text": {
+          "type": "string",
+          "description": "The post, up to 280 characters.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://api.x.com/2/tweets",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "body": {
+          "text": "{{parameters.text}}"
+        },
+        "select": {
+          "fields": ["data.id", "data.text"]
+        }
+      }
+    },
+    {
+      "name": "x_reply",
+      "description": "Reply to a post as this account, after a human approves it.",
+      "approval": "required",
+      "parameters": {
+        "in_reply_to": {
+          "type": "string",
+          "description": "Id of the post being replied to.",
+          "required": true
+        },
+        "text": {
+          "type": "string",
+          "description": "The reply, up to 280 characters.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://api.x.com/2/tweets",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "body": {
+          "text": "{{parameters.text}}",
+          "reply": {
+            "in_reply_to_tweet_id": "{{parameters.in_reply_to}}"
+          }
+        },
+        "select": {
+          "fields": ["data.id", "data.text"]
+        }
+      }
+    },
+    {
+      "name": "x_delete_post",
+      "description": "Delete one of this account's posts, after a human approves it. It cannot be undone.",
+      "approval": "required",
+      "parameters": {
+        "id": {
+          "type": "string",
+          "description": "Id of the post to delete.",
+          "required": true,
+          "segment": true
+        }
+      },
+      "execution": {
+        "method": "DELETE",
+        "url": "https://api.x.com/2/tweets/{{parameters.id}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "select": {
+          "fields": ["data.deleted"]
+        }
+      }
+    }
+  ]
+}

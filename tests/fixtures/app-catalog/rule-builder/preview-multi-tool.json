@@ -1,0 +1,43 @@
+{
+  "id": "preview-multi-tool",
+  "metadata": {
+    "name": "Preview Multi Tool",
+    "description": "A safe multi-tool fixture for policy rule-builder verification.",
+    "icon": "key",
+    "version": "1.0.0"
+  },
+  "authentication": {
+    "type": "apiKey",
+    "location": "header",
+    "name": "X-Preview-Multi-Tool-Key"
+  },
+  "tools": [
+    {
+      "name": "preview_multi_alpha",
+      "description": "First preview tool.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "https://api.preview.invalid/multi/alpha"
+      }
+    },
+    {
+      "name": "preview_multi_beta",
+      "description": "Second preview tool.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "https://api.preview.invalid/multi/beta"
+      }
+    },
+    {
+      "name": "preview_multi_gamma",
+      "description": "Third preview tool.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "https://api.preview.invalid/multi/gamma"
+      }
+    }
+  ]
+}

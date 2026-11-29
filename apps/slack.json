@@ -1,0 +1,93 @@
+{
+  "id": "slack",
+  "metadata": {
+    "name": "Slack",
+    "description": "Read workspace conversations and send Slack messages.",
+    "icon": "slack",
+    "version": "1.0.0",
+    "homepage": "https://slack.com/"
+  },
+  "toolPrefix": "slack_",
+  "authentication": {
+    "type": "oauth2",
+    "authorizationUrl": "https://slack.com/oauth/v2/authorize",
+    "tokenUrl": "https://slack.com/api/oauth.v2.access",
+    "scopes": ["channels:read", "channels:history", "chat:write"]
+  },
+  "identity": {
+    "method": "POST",
+    "url": "https://slack.com/api/auth.test",
+    "headers": { "Authorization": "Bearer {{auth}}" },
+    "show": "team",
+    "key": "team_id"
+  },
+  "tools": [
+    {
+      "name": "slack_list_channels",
+      "description": "List public channels in the connected Slack workspace.",
+      "parameters": {
+        "limit": {
+          "type": "integer",
+          "description": "Maximum channels to return.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://slack.com/api/conversations.list",
+        "headers": { "Authorization": "Bearer {{auth}}" },
+        "query": { "limit": "{{parameters.limit}}" }
+      }
+    },
+    {
+      "name": "slack_channel_history",
+      "description": "Read recent messages from a Slack channel.",
+      "parameters": {
+        "channel": {
+          "type": "string",
+          "description": "Slack channel ID.",
+          "required": true
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum messages to return.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://slack.com/api/conversations.history",
+        "headers": { "Authorization": "Bearer {{auth}}" },
+        "query": {
+          "channel": "{{parameters.channel}}",
+          "limit": "{{parameters.limit}}"
+        }
+      }
+    },
+    {
+      "name": "slack_post_message",
+      "description": "Post a message to a Slack channel.",
+      "parameters": {
+        "channel": {
+          "type": "string",
+          "description": "Slack channel ID.",
+          "required": true
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "headers": { "Authorization": "Bearer {{auth}}" },
+        "body": {
+          "channel": "{{parameters.channel}}",
+          "text": "{{parameters.text}}"
+        }
+      }
+    }
+  ]
+}

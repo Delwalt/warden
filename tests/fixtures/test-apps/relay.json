@@ -1,0 +1,23 @@
+{
+  "id": "relay",
+  "metadata": {
+    "name": "Relay",
+    "description": "Test fixture: a service on a private subnet that can simply be down.",
+    "icon": "server",
+    "version": "1.0.0"
+  },
+  "toolPrefix": "relay_",
+  "authentication": { "type": "none" },
+  "tools": [
+    {
+      "name": "relay_health",
+      "description": "Whether the relay is up and answering.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "http://10.0.0.2:7410/api/health",
+        "headers": {}
+      }
+    }
+  ]
+}

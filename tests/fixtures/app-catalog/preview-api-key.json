@@ -1,0 +1,25 @@
+{
+  "id": "preview-api-key",
+  "metadata": {
+    "name": "Preview API Key",
+    "description": "A safe API-key connection fixture for catalog verification.",
+    "icon": "key",
+    "version": "1.0.0"
+  },
+  "authentication": {
+    "type": "apiKey",
+    "location": "header",
+    "name": "X-Preview-API-Key"
+  },
+  "tools": [
+    {
+      "name": "preview_api_key_list",
+      "description": "Lists preview records.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "https://api.preview.invalid/records"
+      }
+    }
+  ]
+}

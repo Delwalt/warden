@@ -1,0 +1,5 @@
+{$WARDEN_DOMAIN} {
+	reverse_proxy warden:3000 {
+		header_up X-Real-IP {remote_host}
+	}
+}

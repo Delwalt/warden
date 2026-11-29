@@ -1,0 +1,27 @@
+{
+  "id": "preview-oauth",
+  "metadata": {
+    "name": "Preview OAuth",
+    "description": "A safe OAuth connection fixture for catalog verification.",
+    "icon": "calendar",
+    "version": "1.0.0"
+  },
+  "authentication": {
+    "type": "oauth2",
+    "authorizationUrl": "https://oauth.preview.invalid/authorize",
+    "tokenUrl": "https://oauth.preview.invalid/token",
+    "scopes": ["preview.read"],
+    "redirectUri": "https://warden.preview.invalid/api/oauth/callback"
+  },
+  "tools": [
+    {
+      "name": "preview_oauth_list",
+      "description": "Lists preview records.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "https://api.preview.invalid/records"
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "warden",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A self-hosted gateway that lets AI agents use your accounts through MCP, with rules and human approval on every call.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "auth:hash": "node scripts/setup.mjs --password",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "tsx scripts/seed.ts",
+    "dev": "next dev",
+    "format": "oxfmt --check",
+    "format:write": "oxfmt",
+    "lint": "oxlint --deny-warnings",
+    "mcp:test": "tsx scripts/test-mcp.ts",
+    "start": "node scripts/migrate.mjs && next start -H 0.0.0.0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "setup": "node scripts/setup.mjs",
+    "check": "npm run lint && npm run format && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "better-sqlite3": "12.4.1",
+    "drizzle-orm": "0.45.2",
+    "lucide-react": "0.542.0",
+    "next": "15.5.29",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "tailwind-merge": "3.3.1",
+    "web-push": "3.6.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "24.3.0",
+    "@types/react": "19.1.12",
+    "@types/react-dom": "19.1.9",
+    "@types/web-push": "3.6.4",
+    "drizzle-kit": "0.31.10",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "tailwindcss": "4.1.13",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2",
+    "vitest": "^5.0.0"
+  },
+  "overrides": {
+    "esbuild": "0.25.12",
+    "postcss": "8.5.26"
+  },
+  "engines": {
+    "node": ">=22 <25"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "notes",
+  "metadata": {
+    "name": "Notes",
+    "description": "Test fixture: a token app whose search query is sensitive.",
+    "icon": "file-text",
+    "version": "1.0.0"
+  },
+  "toolPrefix": "notes_",
+  "authentication": { "type": "bearer" },
+  "tools": [
+    {
+      "name": "notes_search",
+      "description": "Find notes by any word in them.",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "description": "What to look for.",
+          "required": true,
+          "sensitive": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "http://notes:3000/api/search?q={{parameters.query}}",
+        "headers": {}
+      }
+    }
+  ]
+}

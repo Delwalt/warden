@@ -1,0 +1,165 @@
+{
+  "id": "gmail",
+  "metadata": {
+    "name": "Gmail",
+    "description": "Search, read, draft, send, and organize Gmail messages.",
+    "icon": "mail",
+    "version": "v1",
+    "homepage": "https://developers.google.com/workspace/gmail/api"
+  },
+  "toolPrefix": "gmail_",
+  "authentication": {
+    "type": "oauth2",
+    "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "scopes": ["https://www.googleapis.com/auth/gmail.modify"],
+    "authorizationParams": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "revocationUrl": "https://oauth2.googleapis.com/revoke",
+    "accountChooser": { "param": "prompt", "value": "select_account" }
+  },
+  "identity": {
+    "method": "GET",
+    "url": "https://gmail.googleapis.com/gmail/v1/users/me/profile",
+    "headers": { "Authorization": "Bearer {{auth}}" },
+    "show": "emailAddress",
+    "key": "emailAddress"
+  },
+  "tools": [
+    {
+      "name": "gmail_search",
+      "description": "Search Gmail messages using Gmail query syntax.",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "description": "Gmail search query.",
+          "required": false
+        },
+        "maxResults": {
+          "type": "integer",
+          "description": "Maximum number of messages to return.",
+          "required": false
+        },
+        "pageToken": {
+          "type": "string",
+          "description": "Page token from a previous search result.",
+          "required": false
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "q": "{{parameters.query}}",
+          "maxResults": "{{parameters.maxResults}}",
+          "pageToken": "{{parameters.pageToken}}"
+        }
+      }
+    },
+    {
+      "name": "gmail_read",
+      "description": "Read a Gmail message by ID.",
+      "parameters": {
+        "messageId": {
+          "type": "string",
+          "description": "ID of the Gmail message to read.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/{{parameters.messageId}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "query": {
+          "format": "full"
+        }
+      }
+    },
+    {
+      "name": "gmail_get_attachment",
+      "description": "Download one attachment of a Gmail message. Returns its size and its bytes as base64url in data.",
+      "parameters": {
+        "messageId": {
+          "type": "string",
+          "description": "ID of the Gmail message.",
+          "required": true
+        },
+        "attachmentId": {
+          "type": "string",
+          "description": "attachmentId from the message part's body, as gmail_read returns it.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/{{parameters.messageId}}/attachments/{{parameters.attachmentId}}",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        }
+      }
+    },
+    {
+      "name": "gmail_draft",
+      "description": "Create a Gmail draft from an RFC 2822 message encoded as base64url.",
+      "parameters": {
+        "raw": {
+          "type": "string",
+          "description": "RFC 2822 message encoded as base64url.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "body": {
+          "message": {
+            "raw": "{{parameters.raw}}"
+          }
+        }
+      }
+    },
+    {
+      "name": "gmail_send",
+      "description": "Send an RFC 2822 message encoded as base64url through Gmail.",
+      "parameters": {
+        "raw": {
+          "type": "string",
+          "description": "RFC 2822 message encoded as base64url.",
+          "required": true
+        }
+      },
+      "execution": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        },
+        "body": {
+          "raw": "{{parameters.raw}}"
+        }
+      }
+    },
+    {
+      "name": "gmail_list_labels",
+      "description": "List labels in the Gmail account.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+        "headers": {
+          "Authorization": "Bearer {{auth}}"
+        }
+      }
+    }
+  ]
+}

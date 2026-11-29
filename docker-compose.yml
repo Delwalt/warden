@@ -1,0 +1,34 @@
+# Warden alone, reachable on this machine at http://localhost:3000:
+#   docker compose up -d
+# With Caddy in front for HTTPS on your own domain (set WARDEN_DOMAIN in .env):
+#   docker compose --profile https up -d
+services:
+  warden:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: /data/warden.db
+    volumes:
+      - warden-data:/data
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    environment:
+      WARDEN_DOMAIN: ${WARDEN_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - warden
+    restart: unless-stopped
+
+volumes:
+  warden-data:
+  caddy-data:

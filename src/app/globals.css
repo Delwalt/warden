@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+/*
+ * The console's theme, in one place.
+ *
+ * Two layers on purpose. Below, `:root` holds the *values* for a theme; the
+ * `@theme inline` block binds Tailwind's colour utilities to those variables
+ * rather than copying them, so every `bg-ground` / `text-fg` in the codebase
+ * follows whatever `:root` currently says. Switching the whole console is then
+ * one attribute on <html> — `data-theme="light"` — and no component changes.
+ *
+ * Token names are roles, never colours: `fg` is "primary text", not "the cream
+ * one". The one exception is deliberate — `card-*` names the single inverted
+ * surface in the product, the approval card, which is the opposite of the page
+ * ground in whichever theme is running.
+ *
+ * Three colours mean one thing each and are never decorative: hold is waiting
+ * on you, pass happened, stop did not. The accent is none of the three, so an
+ * accent surface can never be mistaken for a status.
+ */
+:root {
+  color-scheme: dark;
+
+  --w-ground: #16171a;
+  --w-fg: #e9e4d8;
+  --w-dim: #a9a69b;
+  --w-mute: #8c8a80;
+  --w-faint: #6a6a62;
+  --w-ghost: #5e5c55;
+
+  /* Region hairline, row hairline, control border. Three weights, because a
+     table of rows inside a bordered region needs a quieter rule than the
+     region's own edge or every list reads as a grid. */
+  --w-line: #2c2c27;
+  --w-row: #23231f;
+  --w-edge: #3a3a34;
+
+  --w-inset: #1d1e1a;
+  --w-hover: #22231f;
+
+  /* The held call: the one surface that inverts the page, in both themes. */
+  --w-card: #e9e4d8;
+  --w-card-fg: #16171a;
+  --w-card-dim: #3d3a33;
+  --w-card-faint: #6b6558;
+  --w-card-rule: rgba(22, 23, 26, 0.16);
+  --w-card-edge: rgba(22, 23, 26, 0.3);
+  --w-card-field: #f2eee4;
+  --w-card-warn: #92600a;
+  --w-card-danger: #a4331f;
+  --w-card-dot: rgba(22, 23, 26, 0.35);
+  /* The recessed block *inside* the card — the exact-arguments pre, the refuse
+     key. It inverts the card the way the card inverts the page, so it is a
+     card-scoped token rather than the page ground: `bg-ground` only happened to
+     look right here in dark, and painted a white slab on the dark card in
+     light. Its ink is the one value that does not flip, because the inset is
+     dark in both themes. */
+  --w-card-inset: #16171a;
+  --w-card-inset-fg: #a9a69b;
+  --w-grain: rgba(233, 228, 216, 0.045);
+
+  --w-hold: #f59e0b;
+  --w-pass: #10b981;
+  --w-stop: #ef4444;
+  --w-on-pass: #0b1c15;
+  /* Ink on a solid status chip. Fixed, never themed: amber and red are the
+     same two colours in both themes, so the text on them has to be too — and
+     `text-ground` flipped to near-white in light, leaving "Waiting on you"
+     white-on-amber at 2:1 on the card it is meant to be found first on. */
+  --w-on-hold: #16171a;
+  --w-on-stop: #16171a;
+  --w-accent: #2f6bff;
+  --w-on-accent: #ffffff;
+}
+
+/*
+ * The light palette.
+ *
+ * Values only — everything above already reads from these variables, so this
+ * block is the whole of light mode. The approval card still inverts (dark on
+ * light) and the status three keep their meanings.
+ *
+ * The console toggle sets <html data-theme="light"> and remembers the choice;
+ * first load follows the operating-system preference when none was saved.
+ */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --w-ground: #f8fafc;
+  --w-fg: #0f172a;
+  --w-dim: #334155;
+  --w-mute: #55606f;
+  --w-faint: #6b7280;
+  --w-ghost: #94a3b8;
+
+  --w-line: #d8dce2;
+  --w-row: #e8ebef;
+  --w-edge: #b9c0c9;
+
+  --w-inset: #eef1f5;
+  --w-hover: #e9edf2;
+
+  --w-card: #16171a;
+  --w-card-fg: #e9e4d8;
+  --w-card-dim: #c6c2b6;
+  --w-card-faint: #8c8a80;
+  --w-card-rule: rgba(233, 228, 216, 0.16);
+  --w-card-edge: rgba(233, 228, 216, 0.3);
+  --w-card-field: #1d1e1a;
+  --w-card-warn: #f59e0b;
+  --w-card-danger: #ef4444;
+  --w-card-dot: rgba(233, 228, 216, 0.35);
+  --w-card-inset: #0b0c0e;
+  --w-card-inset-fg: #a9a69b;
+  --w-grain: rgba(15, 23, 42, 0.05);
+}
+
+@theme inline {
+  --color-ground: var(--w-ground);
+  --color-fg: var(--w-fg);
+  --color-dim: var(--w-dim);
+  --color-mute: var(--w-mute);
+  --color-faint: var(--w-faint);
+  --color-ghost: var(--w-ghost);
+
+  --color-line: var(--w-line);
+  --color-row: var(--w-row);
+  --color-edge: var(--w-edge);
+
+  --color-inset: var(--w-inset);
+  --color-hover: var(--w-hover);
+
+  --color-card: var(--w-card);
+  --color-card-fg: var(--w-card-fg);
+  --color-card-dim: var(--w-card-dim);
+  --color-card-faint: var(--w-card-faint);
+  --color-card-rule: var(--w-card-rule);
+  --color-card-edge: var(--w-card-edge);
+  --color-card-field: var(--w-card-field);
+  --color-card-inset: var(--w-card-inset);
+  --color-card-inset-fg: var(--w-card-inset-fg);
+  --color-card-warn: var(--w-card-warn);
+  --color-card-danger: var(--w-card-danger);
+
+  --color-hold: var(--w-hold);
+  --color-pass: var(--w-pass);
+  --color-stop: var(--w-stop);
+  --color-on-pass: var(--w-on-pass);
+  --color-on-hold: var(--w-on-hold);
+  --color-on-stop: var(--w-on-stop);
+  --color-accent: var(--w-accent);
+  --color-on-accent: var(--w-on-accent);
+
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--w-ground);
+  color: var(--w-fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  /* An installed PWA has no browser chrome to absorb an overscroll bounce, and
+     the approvals list is the one screen people flick at speed. */
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: var(--w-fg);
+  color: var(--w-ground);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--w-faint);
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--w-edge);
+}
+::-webkit-scrollbar-track {
+  background: var(--w-ground);
+}
+
+/* `viewport-fit=cover` puts the page under the status bar, which is what makes
+   an installed app look like one — as long as the top bar pads itself back out
+   of the notch. Only the top inset is used: unlike its bottom counterpart, it
+   is a fixed property of the device, not a value iOS revises. */
+@supports (padding: env(safe-area-inset-top)) {
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .h-safe-top {
+    height: calc(3.5rem + env(safe-area-inset-top));
+  }
+}
+
+/* The small-caps mono label used for every field name and section marker. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--w-faint);
+}
+
+/* The dotted rule that fills the gap in a section head. Drawn rather than
+   bordered so it keeps its rhythm at any width. */
+.dotted {
+  background-image: radial-gradient(var(--w-edge) 1px, transparent 1px);
+  background-size: 6px 5px;
+}
+/* The same rule, on the inverted card. */
+.dotted-card {
+  background-image: radial-gradient(var(--w-card-dot) 1px, transparent 1px);
+  background-size: 6px 5px;
+}
+/* The texture at page scale, for a header band or an empty state. */
+.grain {
+  background-image: radial-gradient(var(--w-grain) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+
+/* The cut corner. Two sizes: controls, and the approval card. */
+.notch {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    0 100%
+  );
+}
+.notch-lg {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    0 100%
+  );
+}
+
+/*
+ * Motion.
+ *
+ * An installed app is judged on whether things *arrive* rather than appear, so
+ * the few moments that matter get movement and nothing else does: a held call
+ * entering the queue, a decision settling, an alert coming in. Everything is
+ * under 240ms on a decelerating curve — long enough to be followed, short
+ * enough that a queue of five never feels like a slideshow. All of it is off
+ * under prefers-reduced-motion, at the bottom of this file.
+ */
+@keyframes wenter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes wleave {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+}
+@keyframes wtoast {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes wsettle {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.enter {
+  animation: wenter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.leave {
+  animation: wleave 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.toast-in {
+  animation: wtoast 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* One dip, the moment a decision lands — the visual equivalent of a click. */
+.settle {
+  animation: wsettle 260ms ease-out both;
+}
+
+/*
+ * Native-app manners.
+ *
+ * A PWA in standalone mode is the whole screen: no browser chrome absorbs a
+ * tap highlight, a long-press selection, or the notch. Controls therefore opt
+ * out of text selection while content — arguments, keys, tool ids, the things
+ * people copy — deliberately keeps it.
+ */
+/*
+ * One focus ring for the whole console.
+ *
+ * Every control here is a square hairline shape, so a browser's default ring
+ * lands somewhere different on each; this makes keyboard focus a single, always
+ * visible mark in the foreground colour. `:focus-visible` rather than `:focus`,
+ * so a pointer press never draws it.
+ */
+:focus-visible {
+  outline: 2px solid var(--w-fg);
+  outline-offset: 2px;
+}
+
+button,
+[role="tab"],
+nav a {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The one moving thing in the console: the waiting indicator in the breadcrumb
+   strip. A step animation rather than a fade, so it reads as a signal lamp. */
+@keyframes wblink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+.blink {
+  animation: wblink 2.4s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

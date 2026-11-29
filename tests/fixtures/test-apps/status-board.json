@@ -1,0 +1,33 @@
+{
+  "id": "status-board",
+  "metadata": {
+    "name": "Status Board",
+    "description": "Test fixture: a read-only service that needs no sign-in.",
+    "icon": "server",
+    "version": "1.0.0"
+  },
+  "toolPrefix": "status_",
+  "authentication": { "type": "none" },
+  "tools": [
+    {
+      "name": "status_overview",
+      "description": "One-glance summary of every service.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "http://status-board:8080/api/overview",
+        "headers": {}
+      }
+    },
+    {
+      "name": "status_alerts",
+      "description": "Alerts that need attention.",
+      "parameters": {},
+      "execution": {
+        "method": "GET",
+        "url": "http://status-board:8080/api/alerts",
+        "headers": {}
+      }
+    }
+  ]
+}
